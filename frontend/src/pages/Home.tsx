@@ -26,9 +26,9 @@ export function Home() {
         />
       </section>
       <section aria-labelledby="top" className="border-t border-line pt-8">
-        <div className="mb-6 flex items-baseline justify-between gap-4">
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-4">
           <h2 id="top">Highest predicted values</h2>
-          <Link to="/explore" className="link shrink-0 text-sm font-medium">
+          <Link to="/explore" className="link tap shrink-0 px-1 text-sm font-medium">
             See all
           </Link>
         </div>
