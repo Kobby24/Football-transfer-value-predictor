@@ -7,13 +7,13 @@ export function PlayerCard({ player }: { player: PlayerSummary }) {
   return (
     <Link
       to={`/player/${player.player_id}`}
-      className="group flex h-full items-center gap-4 border-ink hover:border-accent max-sm:py-3 sm:block sm:border-t-2 sm:pt-3"
+      className="group flex h-full flex-wrap items-center gap-x-4 gap-y-2 border-ink hover:border-accent max-sm:py-3 sm:block sm:border-t-2 sm:pt-3"
     >
       <Portrait
         player={player}
         className="aspect-square w-16 text-2xl sm:mb-3 sm:w-full sm:text-5xl"
       />
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-24">
         <span className="block font-display text-xl leading-tight font-bold break-words group-hover:underline">
           {player.name}
         </span>
@@ -32,7 +32,7 @@ export function PlayerCard({ player }: { player: PlayerSummary }) {
 }
 
 const GRID =
-  "grid gap-x-4 max-sm:divide-y max-sm:divide-line max-sm:border-y max-sm:border-line sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-5";
+  "grid grid-cols-1 gap-x-4 max-sm:divide-y max-sm:divide-line max-sm:border-y max-sm:border-line sm:grid-cols-3 sm:gap-y-8 lg:grid-cols-5";
 
 export function CardRow({ players }: { players: PlayerSummary[] }) {
   return (

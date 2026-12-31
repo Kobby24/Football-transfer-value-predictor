@@ -90,7 +90,7 @@ export function Explore() {
       <p className="mt-3 max-w-2xl text-muted">
         Everyone with at least 450 minutes in the last year. Players with fewer can still be found
         by searching on the{" "}
-        <Link to="/" className="link">
+        <Link to="/" className="link tap">
           home page
         </Link>
         .
@@ -99,7 +99,7 @@ export function Explore() {
       <form
         aria-label="Filter players"
         onSubmit={(event) => event.preventDefault()}
-        className="mt-8 grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap"
+        className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] items-end gap-3 sm:flex sm:flex-wrap"
       >
         <Select label="Position" value={view.position} onChange={(v) => update({ position: v })}>
           <option value="">All positions</option>
@@ -133,7 +133,7 @@ export function Explore() {
             </option>
           ))}
         </Select>
-        <div className="col-span-2 lg:hidden">
+        <div className="col-span-full lg:hidden">
           <Select label="Sort by" value={view.sort} onChange={(v) => update({ sort: v })}>
             {COLUMNS.flatMap((c) => {
               const up = (
@@ -150,7 +150,7 @@ export function Explore() {
             })}
           </Select>
         </div>
-        <button type="button" className="btn col-span-2" onClick={clear} disabled={!filtered}>
+        <button type="button" className="btn col-span-full" onClick={clear} disabled={!filtered}>
           Clear filters
         </button>
       </form>
@@ -244,10 +244,10 @@ export function Explore() {
           <ul className="divide-y divide-line border-y border-line sm:grid sm:grid-cols-2 sm:gap-x-8 lg:hidden">
             {data.players.map((player) => (
               <li key={player.player_id}>
-                <Link to={`/player/${player.player_id}`} className="flex gap-3 py-4">
+                <Link to={`/player/${player.player_id}`} className="flex flex-wrap gap-3 py-4">
                   <Portrait player={player} className="size-14 text-xl" />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 flex-1 basis-40">
+                    <span className="flex flex-wrap items-baseline justify-between gap-x-3">
                       <span className="font-display text-xl leading-tight font-bold">
                         {player.name}
                       </span>
@@ -274,7 +274,10 @@ export function Explore() {
             ))}
           </ul>
 
-          <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-3">
+          <nav
+            aria-label="Pages"
+            className="mt-6 flex flex-wrap items-center justify-between gap-3"
+          >
             <button
               type="button"
               className="btn"

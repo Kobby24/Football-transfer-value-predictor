@@ -76,6 +76,23 @@ export async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
+// Recently loaded answers, so Back shows a page at once and at its old scroll position.
+const CACHE_MS = 5 * 60_000;
+const CACHE_SIZE = 60;
+const cache = new Map<string, { data: unknown; time: number }>();
+
+function cached<T>(url: string | null): T | null {
+  const entry = url ? cache.get(url) : undefined;
+  return entry && Date.now() - entry.time < CACHE_MS ? (entry.data as T) : null;
+}
+
+function remember(url: string, data: unknown) {
+  cache.delete(url);
+  cache.set(url, { data, time: Date.now() });
+  const oldest = cache.keys().next().value;
+  if (cache.size > CACHE_SIZE && oldest !== undefined) cache.delete(oldest);
+}
+
 type State<T> = { url: string | null; data: T | null; error: Error | null };
 
 /**
@@ -83,14 +100,27 @@ type State<T> = { url: string | null; data: T | null; error: Error | null };
  * With `keep`, the old data stays available (as `data`) while new data loads.
  */
 export function useApi<T>(url: string | null, keep = false) {
-  const [state, setState] = useState<State<T>>({ url: null, data: null, error: null });
+  const [state, setState] = useState<State<T>>(() => {
+    const data = cached<T>(url);
+    return { url: data === null ? null : url, data, error: null };
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!url) return;
+    const known = cached<T>(url);
+    if (known !== null) {
+      setState((old) =>
+        old.url === url && old.data === known ? old : { url, data: known, error: null },
+      );
+      return;
+    }
     const controller = new AbortController();
     request<T>(url, { signal: controller.signal }).then(
-      (data) => !controller.signal.aborted && setState({ url, data, error: null }),
+      (data) => {
+        remember(url, data);
+        if (!controller.signal.aborted) setState({ url, data, error: null });
+      },
       (error: Error) => !controller.signal.aborted && setState({ url, data: null, error }),
     );
     return () => controller.abort();

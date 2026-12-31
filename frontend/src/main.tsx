@@ -13,6 +13,9 @@ import { Home } from "./pages/Home";
 import { NotFound } from "./pages/NotFound";
 import { PlayerPage } from "./pages/PlayerPage";
 
+// iOS Safari only shows pressed styles if the page listens for touches.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

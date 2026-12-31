@@ -3,6 +3,8 @@ import { type Health, type PhotoCredit, useApi } from "../api";
 import { useTitle } from "../components/Layout";
 import { longDate, whole } from "../format";
 
+const CREDIT_LINK = "link inline-flex min-h-11 min-w-11 items-center";
+
 export function About() {
   useTitle("About");
   const { data: health } = useApi<Health>("/api/health");
@@ -61,28 +63,27 @@ export function About() {
           <>
             <p>Photos come from Wikimedia Commons, under the licences listed here.</p>
             <details>
-              <summary className="cursor-pointer py-2 font-medium text-ink">
+              <summary className="cursor-pointer py-3 font-medium text-ink">
                 Show all {credits.photos.length} credits
               </summary>
-              <ul className="mt-2 space-y-2 text-sm">
+              <ul className="mt-2 divide-y divide-line text-sm">
                 {credits.photos.map((photo) => (
-                  <li key={photo.player_id} className="break-words">
-                    {photo.name}: {photo.author ?? "Unknown author"},{" "}
-                    {photo.license_url ? (
-                      <a className="link" href={photo.license_url}>
-                        {photo.license}
-                      </a>
-                    ) : (
-                      photo.license
-                    )}
-                    {photo.source_url && (
-                      <>
-                        ,{" "}
-                        <a className="link" href={photo.source_url}>
-                          source
+                  <li key={photo.player_id} className="pt-3 break-words">
+                    {photo.name}: {photo.author ?? "Unknown author"}
+                    <span className="flex flex-wrap gap-x-4">
+                      {photo.license_url ? (
+                        <a className={CREDIT_LINK} href={photo.license_url}>
+                          {photo.license}
                         </a>
-                      </>
-                    )}
+                      ) : (
+                        <span className="inline-flex min-h-11 items-center">{photo.license}</span>
+                      )}
+                      {photo.source_url && (
+                        <a className={CREDIT_LINK} href={photo.source_url}>
+                          Source
+                        </a>
+                      )}
+                    </span>
                   </li>
                 ))}
               </ul>

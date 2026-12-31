@@ -35,7 +35,7 @@ export function Compare() {
   const players = [a, b].filter((p) => p !== null);
   const domain = players.length ? valueDomain(players) : undefined;
   const pair = (render: (player: Player) => ReactNode) => (
-    <div className="grid grid-cols-2 gap-4 sm:gap-10">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-x-4 gap-y-8 sm:gap-x-10">
       <div className="min-w-0">{a && render(a)}</div>
       <div className="min-w-0">{b && render(b)}</div>
     </div>
@@ -43,7 +43,7 @@ export function Compare() {
 
   return (
     <>
-      <div className="flex items-end justify-between gap-4 pt-10 pb-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 pt-10 pb-8">
         <h1 className="text-5xl tracking-tight sm:text-6xl">Compare players</h1>
         <button
           type="button"
@@ -66,7 +66,7 @@ export function Compare() {
         ))}
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-4 border-t border-line pt-8 sm:gap-10">
+      <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-4 border-t border-line pt-8 sm:gap-10">
         <Heading {...loaded.a} chosen={ids.a !== null} />
         <Heading {...loaded.b} chosen={ids.b !== null} />
       </div>
@@ -76,6 +76,7 @@ export function Compare() {
           <Section title="Predicted value">
             {pair((p) => (
               <>
+                <p className="mb-1 text-sm text-muted">{p.name}</p>
                 <p className="mb-3 font-display text-5xl leading-none font-bold sm:text-7xl">
                   {money(p.predicted_value)}
                 </p>
@@ -139,7 +140,7 @@ function Heading({ data: player, error, retry, chosen }: Loaded & { chosen: bool
         <PhotoCredit photo={player.photo} />
       </div>
       <h2 className="mt-4 text-3xl! break-words sm:text-4xl!">
-        <Link to={`/player/${player.player_id}`} className="hover:underline">
+        <Link to={`/player/${player.player_id}`} className="tap hover:underline">
           {player.name}
         </Link>
       </h2>
@@ -164,12 +165,12 @@ const STATS: [string, (p: Player) => string][] = [
 function StatTable({ a, b }: Pair) {
   const sides = [a, b].filter((p) => p !== null);
   return (
-    <table className="w-full max-w-2xl">
+    <table className="w-full max-w-2xl table-fixed">
       <thead>
         <tr className="border-b border-line text-sm">
           <th className="py-2 text-left font-medium text-muted">Stat</th>
           {sides.map((p, i) => (
-            <th key={i} className="py-2 pl-3 text-right font-semibold break-words">
+            <th key={i} className="py-2 pl-3 text-right align-bottom font-semibold break-words">
               {p.name}
             </th>
           ))}

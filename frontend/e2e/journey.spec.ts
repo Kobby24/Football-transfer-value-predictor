@@ -184,3 +184,106 @@ test("no page scrolls sideways", async ({ page }) => {
     expect(spare, path).toBeLessThanOrEqual(0);
   }
 });
+
+test("the What if? value keeps moving during a drag, even on a slow connection", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "dragging with the mouse");
+  await page.route("**/what-if", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    await route.continue();
+  });
+  await page.goto(`/player/${HAALAND}`);
+  const slider = page.getByRole("slider", { name: "Goals slider" });
+  await slider.scrollIntoViewIfNeeded();
+  const box = (await slider.boundingBox())!;
+  const value = page.getByTestId("what-if-value");
+  const original = await value.innerText();
+  const seen = new Set<string>();
+  await page.mouse.move(box.x + box.width * 0.54, box.y + box.height / 2);
+  await page.mouse.down();
+  for (let step = 0; step < 60; step++) {
+    await page.mouse.move(box.x + box.width * (0.54 - step * 0.006), box.y + box.height / 2);
+    await page.waitForTimeout(25);
+    seen.add(await value.innerText());
+  }
+  expect(seen.size).toBeGreaterThan(3);
+  await page.mouse.up();
+
+  // The last answer shown belongs to the last position.
+  const goals = Number(await page.getByRole("textbox", { name: "Goals" }).inputValue());
+  await expect(page.getByText(`${((goals / 4325) * 90).toFixed(2)} per 90 minutes`)).toBeVisible();
+
+  // Reset wins over an answer that is still on its way.
+  await slider.press("End");
+  await page.waitForTimeout(170);
+  await page.getByRole("button", { name: "Reset" }).click();
+  await page.waitForTimeout(600);
+  await expect(value).toHaveText(original);
+});
+
+test("Back returns to the same place in Explore", async ({ page }) => {
+  await page.goto("/explore?position=Defender");
+  await expect(page.getByText("Page 1 of")).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.waitForTimeout(100);
+  // Click through the page itself, so the test doesn't scroll first.
+  const before = await page.evaluate(() => {
+    const links = [...document.querySelectorAll<HTMLElement>("main a[href^='/player/']")];
+    links.find((link) => link.getBoundingClientRect().top > 100)!.click();
+    return window.scrollY;
+  });
+  await expect(page.getByTestId("predicted-value")).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.goBack();
+  await expect(page.getByText("Page 1 of")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+});
+
+test("the header fits on one line on a phone", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  expect((await page.getByRole("banner").boundingBox())!.height).toBeLessThan(70);
+});
+
+test("nothing is cut off with text at 200%", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone layout");
+  for (const path of [
+    "/",
+    `/player/${HAALAND}`,
+    `/compare?a=${HAALAND}&b=132098`,
+    "/explore",
+    "/about",
+  ]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    const cut = await page.evaluate(() => {
+      const visible = (e: HTMLElement) => e.offsetParent && !e.closest(".sr-only, [role=listbox]");
+      const found: string[] = [];
+      for (const e of document.querySelectorAll<HTMLElement>("body *")) {
+        if (visible(e) && e.getBoundingClientRect().right > 361)
+          found.push(e.outerHTML.slice(0, 80));
+      }
+      // Measure the text too: it can spill out of a box that fits.
+      const texts = document.createTreeWalker(
+        document.getElementById("root")!,
+        NodeFilter.SHOW_TEXT,
+      );
+      while (texts.nextNode()) {
+        const range = document.createRange();
+        range.selectNode(texts.currentNode);
+        const parent = texts.currentNode.parentElement!;
+        if (
+          visible(parent) &&
+          parent.tagName !== "OPTION" &&
+          range.getBoundingClientRect().right > 361
+        )
+          found.push(`text: ${texts.currentNode.textContent}`);
+      }
+      return found;
+    });
+    expect(cut, path).toEqual([]);
+  }
+});

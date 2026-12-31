@@ -46,16 +46,15 @@ export function Portrait({ player, className, large = false }: Props) {
 export function PhotoCredit({ photo }: { photo: Photo | null }) {
   if (!photo) return null;
   const text = `${photo.author ?? "Unknown author"}, ${photo.license ?? "see source"}`;
+  const className = "mt-1 block min-h-11 py-1.5 text-xs leading-snug break-words text-muted";
+  if (!photo.source_url) return <p className={className}>Photo: {text}</p>;
   return (
-    <p className="mt-2 text-xs leading-snug break-words text-muted">
-      Photo:{" "}
-      {photo.source_url ? (
-        <a className="underline underline-offset-2" href={photo.source_url} rel="noreferrer">
-          {text}
-        </a>
-      ) : (
-        text
-      )}
-    </p>
+    <a
+      className={`${className} underline underline-offset-2`}
+      href={photo.source_url}
+      rel="noreferrer"
+    >
+      Photo: {text}
+    </a>
   );
 }
