@@ -51,6 +51,9 @@ checked yet, matching them by Transfermarkt ID. Run it again to continue with th
 `PHOTO_CONTACT` to an email or web address and it is sent to Wikimedia in the User-Agent, which
 they ask of anyone making many requests.
 
+The photo links and credits are stored in `data/app.db`, which is committed so that a hosted copy
+has them too. After fetching more, commit and push that file and redeploy.
+
 New photos appear without a restart. Without photos the app shows each player's initials.
 
 ## Update the data
