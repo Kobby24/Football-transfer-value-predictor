@@ -7,7 +7,7 @@ frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 *.tsbuildinfo
-data/app.db
+# data/app.db is committed on purpose: it carries the photo links to the live site.
 data/app.db-*
 .DS_Store
 .env
