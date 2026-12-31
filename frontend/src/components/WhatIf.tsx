@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { type ControlName, type Player, type WhatIfResult, request } from "../api";
 import { decimal, effect, money, positionName, signedMoney } from "../format";
 
@@ -65,34 +65,43 @@ function Controls({ player }: { player: Player }) {
   const touched = CONTROLS.some(({ name }) => drafts[name] !== original[name]);
   const body = allValid ? JSON.stringify(changes) : null;
 
+  // Keep the value moving during a drag: ask at most every 150 ms, one request at a time, and
+  // always finish with the latest position. Cancelling older requests instead would leave the
+  // value frozen on a slow connection.
+  const [busy, setBusy] = useState(false);
+  const last = useRef({ body: "{}", time: 0, resets: 0 });
+
   useEffect(() => {
-    if (body === null) return;
     if (body === "{}") {
+      last.current.body = body;
+      last.current.resets += 1; // an answer still on its way no longer applies
       setResult(null);
       setFailed(false);
       return;
     }
-    const controller = new AbortController();
+    if (body === null || busy || body === last.current.body) return;
+    const wait = Math.max(0, last.current.time + 150 - performance.now());
     const timer = setTimeout(() => {
+      const { resets } = last.current;
+      last.current = { body, time: performance.now(), resets };
+      setBusy(true);
       request<WhatIfResult>(`/api/players/${player.player_id}/what-if`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body,
-        signal: controller.signal,
-      }).then(
-        (answer) => {
-          if (controller.signal.aborted) return;
-          setResult(answer);
-          setFailed(false);
-        },
-        () => !controller.signal.aborted && setFailed(true),
-      );
-    }, 150);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [body, player.player_id]);
+      })
+        .then(
+          (answer) => {
+            if (last.current.resets !== resets) return;
+            setResult(answer);
+            setFailed(false);
+          },
+          () => last.current.resets === resets && setFailed(true),
+        )
+        .finally(() => setBusy(false));
+    }, wait);
+    return () => clearTimeout(timer);
+  }, [body, busy, player.player_id]);
 
   const change = result?.change_percent ?? 0;
   const per90 = {
@@ -167,7 +176,7 @@ function Controls({ player }: { player: Player }) {
           })}
         </div>
 
-        <div className="order-first border-line bg-bg max-md:sticky max-md:top-0 max-md:z-10 max-md:flex max-md:items-end max-md:justify-between max-md:gap-3 max-md:border-b max-md:py-3 md:order-none md:border-l md:pl-8">
+        <div className="order-first border-line bg-bg max-md:sticky max-md:top-0 max-md:z-10 max-md:flex max-md:flex-wrap max-md:items-end max-md:justify-between max-md:gap-3 max-md:border-b max-md:py-3 md:order-none md:border-l md:pl-8">
           <div role="status">
             <p className="text-sm text-muted">{touched ? "New value" : "Current value"}</p>
             <p
