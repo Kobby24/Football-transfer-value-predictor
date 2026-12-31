@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --bg: #faf9f5;
+  --panel: #f1efe7;
+  --ink: #161a17;
+  --muted: #596159;
+  --line: #dcdad0;
+  --control: #7d857e;
+  --accent: #14583a;
+  --on-accent: #ffffff;
+  --track: #cfe0d5;
+  --up: #1f7a4d;
+  --down: #8a63b8;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121513;
+  --panel: #1b1f1c;
+  --ink: #f0f1ec;
+  --muted: #a3aba4;
+  --line: #2f3631;
+  --control: #7c857e;
+  --accent: #63c493;
+  --on-accent: #0c1a12;
+  --track: #254435;
+  --up: #3f9e6b;
+  --down: #9a78cc;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-track: var(--track);
+  --color-up: var(--up);
+  --color-down: var(--down);
+}
+
+@layer base {
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1; text-wrap: balance; }
+  h2 { font-size: 1.75rem; }
+  button:not(:disabled), select, [role="option"] { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: var(--track); }
+}
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-5xl px-4 sm:px-6; }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded px-4 text-sm font-semibold;
+    @apply border border-control text-ink transition-colors hover:border-ink disabled:opacity-50;
+  }
+  .btn-primary { @apply border-accent bg-accent text-on-accent hover:border-accent hover:opacity-90; }
+  .field { @apply min-h-11 rounded border border-control bg-bg px-3 text-base text-ink sm:text-sm; }
+  .link { @apply text-accent underline underline-offset-4 hover:decoration-2; }
+  .skeleton { @apply animate-pulse rounded bg-line; }
+}
+
+/* Sliders drawn the same way in every browser. */
+.slider {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  touch-action: pan-y;
+  scroll-margin-top: 8rem; /* clear of the pinned value on phones */
+}
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--line) var(--fill, 0%));
+}
+.slider::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
+.slider::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -9px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid var(--bg);
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.slider:disabled { --accent: var(--control); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
