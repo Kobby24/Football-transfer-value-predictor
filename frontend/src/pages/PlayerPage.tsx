@@ -41,19 +41,19 @@ export function PlayerPage() {
   const sentence = comparison(player.predicted_value, player.market_value_in_eur);
   return (
     <article>
-      <header className="grid grid-cols-[6rem_1fr] gap-x-5 py-8 sm:grid-cols-[10rem_1fr] sm:gap-x-8 sm:py-12">
-        <div>
+      <header className="flex flex-wrap gap-x-5 gap-y-6 py-8 sm:grid sm:grid-cols-[10rem_1fr] sm:gap-x-8 sm:py-12">
+        <div className="w-24 sm:w-auto">
           <Portrait player={player} large className="aspect-square w-full text-5xl sm:text-7xl" />
           <PhotoCredit photo={player.photo} />
         </div>
-        <div className="min-w-0 self-center">
+        <div className="min-w-0 flex-1 basis-40 self-center">
           <h1 className="text-4xl tracking-tight break-words sm:text-6xl">{player.name}</h1>
           <p className="mt-2 sm:text-lg">{player.current_club_name ?? "Club not listed"}</p>
           <p className="mt-1 text-sm text-muted sm:text-base">
             {line(player.league_name, positionName(player.position), `Age ${years(player.age)}`)}
           </p>
         </div>
-        <div className="col-span-2 mt-6 flex gap-3 sm:col-span-1 sm:col-start-2 sm:mt-0">
+        <div className="flex w-full flex-wrap gap-3 sm:col-start-2">
           <Link to={`/compare?a=${player.player_id}`} className="btn btn-primary">
             Compare
           </Link>
@@ -67,7 +67,7 @@ export function PlayerPage() {
         </h2>
         <p
           data-testid="predicted-value"
-          className="mt-1 font-display text-8xl leading-[0.9] font-bold tracking-tight sm:text-[10rem]"
+          className="mt-1 font-display text-[min(6rem,27vw)] leading-[0.9] font-bold tracking-tight sm:text-[10rem]"
         >
           {money(player.predicted_value)}
         </p>
@@ -86,7 +86,7 @@ export function PlayerPage() {
         <h2 id="stats" className="mb-6">
           Last 12 months
         </h2>
-        <dl className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5">
+        <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,5.75rem),1fr))] gap-x-4 gap-y-6 sm:grid-cols-5">
           <Stat label="Goals" value={whole(player.goals)} />
           <Stat label="Assists" value={whole(player.assists)} />
           <Stat label="Minutes" value={whole(player.minutes)} />
