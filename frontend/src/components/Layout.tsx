@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router";
 import { type Health, useApi } from "../api";
 import { longDate } from "../format";
@@ -48,7 +48,7 @@ function ThemeToggle() {
           // Private browsing: the choice lasts until the page closes.
         }
       }}
-      className="grid size-11 place-items-center rounded text-muted hover:text-ink"
+      className="-mr-3 grid size-11 place-items-center rounded text-muted hover:text-ink"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5">
         <circle cx="10" cy="10" r="7" className="fill-none stroke-current stroke-2" />
@@ -64,15 +64,30 @@ const PAGES = [
   ["/about", "About"],
 ] as const;
 
+/** Scroll position of each history entry. */
+const positions = new Map<string, number>();
+
 export function Layout() {
-  const { pathname } = useLocation();
+  const { key, pathname } = useLocation();
   const { data } = useApi<Health>("/api/health");
 
-  // New pages start at the top. Back and Forward keep the browser's own position.
   const isPop = useNavigationType() === "POP";
+  const shown = useRef({ key, pathname });
+
   useEffect(() => {
-    if (!isPop) window.scrollTo(0, 0);
-  }, [pathname, isPop]);
+    const save = () => positions.set(shown.current.key, window.scrollY);
+    window.addEventListener("scroll", save, { passive: true });
+    return () => window.removeEventListener("scroll", save);
+  }, []);
+
+  // New pages start at the top. Back and Forward return to where the visitor was.
+  useLayoutEffect(() => {
+    const samePage = shown.current.pathname === pathname;
+    shown.current = { key, pathname };
+    const saved = positions.get(key);
+    if (isPop && saved !== undefined) window.scrollTo(0, saved);
+    else if (!isPop && !samePage) window.scrollTo(0, 0);
+  }, [key, pathname, isPop]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -83,17 +98,17 @@ export function Layout() {
         Skip to content
       </a>
       <header className="border-b border-line">
-        <div className="page flex items-center justify-between gap-2">
+        <div className="page flex flex-wrap items-center justify-between">
           <Link to="/" className="py-3 font-display text-2xl font-bold tracking-tight">
             {APP_NAME}
           </Link>
-          <nav aria-label="Main" className="flex items-center">
+          <nav aria-label="Main" className="flex flex-wrap items-center">
             {PAGES.map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  `px-2 py-3 text-sm font-medium underline-offset-8 sm:px-4 ${
+                  `px-1.5 py-3 text-sm font-medium underline-offset-8 sm:px-4 ${
                     isActive
                       ? "text-ink underline decoration-accent decoration-2"
                       : "text-muted hover:text-ink"
